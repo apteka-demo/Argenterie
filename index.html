@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#D7DBD4">
+<title>Argenterie — son et poinçons</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --face:#D7DBD4; --face2:#C9CEC7; --paper:#E5E8E1;
+  --ink:#1C221F; --ink2:#5A625C; --rule:#A9B0A8;
+  --strike:#1F5F7A; --dull:#8A4B2A; --warn:#75651F;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --sans:'IBM Plex Sans',system-ui,-apple-system,sans-serif;
+  --disp:'Fraunces',Georgia,serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--face);color:var(--ink);font-family:var(--mono);font-size:13px;line-height:1.45;overflow-x:hidden}
+.wrap{max-width:520px;margin:0 auto;padding:0 16px calc(40px + env(safe-area-inset-bottom))}
+header{padding:18px 0 0}
+.eyebrow{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink2)}
+h1{font-family:var(--disp);font-weight:700;font-size:30px;line-height:1;margin:6px 0 0;letter-spacing:-.01em}
+.tabs{display:flex;margin-top:16px;border-bottom:1px solid var(--ink)}
+.tabs button{flex:1;padding:12px 4px;border:0;background:none;font-family:var(--mono);font-size:11px;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
+.block{border-bottom:1px solid var(--rule);padding:16px 0}
+.lab{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink2);margin-bottom:10px}
+.intro{font-family:var(--sans);font-size:12.5px;color:var(--ink2);margin:0 0 4px}
+button{font-family:var(--mono);font-size:13px;cursor:pointer;border-radius:2px}
+.btn{display:block;width:100%;padding:16px;border:1.5px solid var(--ink);background:var(--ink);color:var(--face);
+  font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+.btn.ghost{background:transparent;color:var(--ink)}
+.row{display:flex;gap:8px;margin-top:10px}
+.row .btn{flex:1}
+:focus-visible{outline:2px solid var(--strike);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 auto;padding:9px 8px;border:1px solid var(--rule);background:transparent;color:var(--ink2);font-size:11px;white-space:nowrap}
+.seg button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--face)}
+.state{display:flex;align-items:center;gap:10px;margin-top:12px;min-height:22px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--rule);flex:none}
+.dot.live{background:var(--strike);animation:pulse 1.4s infinite}
+.dot.hot{background:var(--dull)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+.meter{height:3px;background:var(--face2);margin-top:10px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--ink);transition:width .06s linear}
+.trace{background:var(--paper);border:1px solid var(--ink)}
+canvas{display:block;width:100%;height:230px}
+.tracefoot{display:flex;justify-content:space-between;font-size:10px;color:var(--ink2);padding:6px 8px;
+  border-top:1px solid var(--rule);letter-spacing:.08em;text-transform:uppercase}
+.verdict{margin-top:18px}
+.vword{font-family:var(--disp);font-size:27px;line-height:1.05;font-weight:700}
+.vword.clair{color:var(--strike)} .vword.mat{color:var(--dull)} .vword.ambigu{color:var(--warn)}
+.vnote{font-family:var(--sans);font-size:12.5px;color:var(--ink2);margin-top:6px}
+.readouts{display:flex;margin-top:16px;border-top:1px solid var(--rule)}
+.ro{flex:1;padding:10px 0 4px;border-right:1px solid var(--rule)}
+.ro:last-child{border-right:0}
+.ro b{display:block;font-size:22px;font-weight:600;letter-spacing:-.02em}
+.ro small{display:block;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);margin-top:2px}
+ul.tips{font-family:var(--sans);font-size:12.5px;margin:0;padding-left:18px;color:var(--ink2)}
+ul.tips li{margin-bottom:7px}
+ul.tips b{color:var(--ink);font-weight:500}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:flex;align-items:baseline;gap:8px;padding:9px 0;border-bottom:1px dotted var(--rule);font-size:11.5px}
+.hist .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hist .val{color:var(--ink2);flex:none}
+.hist .ref{font-size:9px;letter-spacing:.1em;border:1px solid var(--rule);padding:1px 4px;flex:none;color:var(--ink2);background:none}
+.hist .ref.on{background:var(--ink);color:var(--face);border-color:var(--ink)}
+.hist .x{border:0;background:none;color:var(--ink2);padding:0 2px;font-size:14px}
+.empty{font-family:var(--sans);font-size:12.5px;color:var(--ink2)}
+input[type=text],input[type=search]{width:100%;padding:11px;border:1px solid var(--rule);background:var(--paper);
+  font-family:var(--mono);font-size:13px;color:var(--ink);border-radius:2px;-webkit-appearance:none}
+footer{padding:18px 0 0;font-family:var(--sans);font-size:11px;color:var(--ink2)}
+.hidden{display:none !important}
+.key{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.key div.cell{background:var(--face);padding:11px 10px;display:flex;gap:10px;align-items:flex-start}
+.key b{display:block;font-size:11px;font-weight:600}
+.key span.tx{font-family:var(--sans);font-size:11px;color:var(--ink2);line-height:1.35;display:block}
+.key .yes b{color:var(--strike)} .key .no b{color:var(--dull)}
+.cards{margin-top:12px}
+.card{display:flex;gap:12px;padding:13px 0;border-bottom:1px dotted var(--rule)}
+.card .gl{flex:none;width:38px}
+.card .bd{min-width:0;flex:1}
+.card h3{margin:0;font-size:13px;font-weight:600;letter-spacing:-.01em}
+.card .meta{font-size:10.5px;color:var(--strike);margin-top:2px;letter-spacing:.03em;font-weight:500}
+.card .meta.no{color:var(--dull)}
+.card p{font-family:var(--sans);font-size:12.5px;color:var(--ink2);margin:6px 0 0}
+.card.trap{background:linear-gradient(to right,rgba(138,75,42,.08),transparent);padding-left:9px;margin-left:-9px}
+.count{font-size:10.5px;color:var(--ink2);margin-top:10px}
+.shot{width:100%;border:1px solid var(--rule);display:block;margin-top:10px}
+.ai{font-family:var(--sans);font-size:12.5px;background:var(--paper);border:1px solid var(--rule);padding:12px;margin-top:10px;white-space:pre-wrap}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">Brocante · argenterie · terrain</div>
+  <h1>Argent ou pas</h1>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tabSon" aria-selected="true">Le son</button>
+    <button role="tab" id="tabPoi" aria-selected="false">Les poinçons</button>
+  </div>
+</header>
+
+<!-- ============ SON ============ -->
+<section id="paneSon">
+<div class="block">
+  <p class="intro">Un métal peu amorti — argent, laiton, maillechort — sonne longtemps. Le plomb, l'étain, le zinc et le régule font un bruit mat. L'appli mesure la durée d'extinction et le timbre.</p>
+</div>
+<div class="block">
+  <div class="lab">Nature de l'objet</div>
+  <div class="seg" id="seg">
+    <button data-t="piece" aria-pressed="true">Pièce &lt; 30 mm</button>
+    <button data-t="medaille" aria-pressed="false">Pièce / médaille &gt; 30 mm</button>
+    <button data-t="couvert" aria-pressed="false">Couvert</button>
+    <button data-t="creux" aria-pressed="false">Objet creux, plateau, bijou</button>
+  </div>
+</div>
+<div class="block">
+  <div class="lab">Prise de son</div>
+  <button class="btn" id="arm">Armer le micro</button>
+  <div class="state"><i class="dot" id="dot"></i><span id="stateTxt">Micro éteint.</span></div>
+  <div class="meter"><i id="lvl"></i></div>
+</div>
+<div class="block">
+  <div class="lab">Tracé d'extinction</div>
+  <div class="trace">
+    <canvas id="cv"></canvas>
+    <div class="tracefoot"><span id="footL">en attente de frappe</span><span id="footR">0 → 3,5 s</span></div>
+  </div>
+  <div class="verdict hidden" id="verdict">
+    <div class="vword" id="vword"></div>
+    <div class="vnote" id="vnote"></div>
+    <div class="readouts">
+      <div class="ro"><b id="roT">—</b><small>Extinction T60</small></div>
+      <div class="ro"><b id="roF">—</b><small>Timbre</small></div>
+      <div class="ro"><b id="roD">—</b><small>Dynamique</small></div>
+    </div>
+    <input type="text" id="label" placeholder="Nom de l'objet" maxlength="60" style="margin-top:8px">
+    <div class="row">
+      <button class="btn ghost" id="save">Enregistrer l'essai</button>
+      <button class="btn ghost" id="again">Refaire</button>
+    </div>
+  </div>
+</div>
+<div class="block">
+  <div class="lab">Pour que la mesure vaille quelque chose</div>
+  <ul class="tips">
+    <li><b>Ne posez pas l'objet.</b> Tenez-le en équilibre sur le bout d'un doigt, ou suspendez-le. Posé ou serré dans la main, n'importe quel métal sonnera mat.</li>
+    <li><b>Frappez sec</b> avec une autre pièce, un ongle ou un stylo métal. Un seul coup.</li>
+    <li>Téléphone à <b>15–20 cm</b>. Éloignez-vous du bruit du marché.</li>
+    <li>Le timbre ne se compare qu'entre objets de <b>même taille</b>. Enregistrez une pièce sûre en « réf », son tracé s'affiche en pointillés derrière les suivants.</li>
+  </ul>
+</div>
+<div class="block">
+  <div class="lab">Ce que le test ne dit pas</div>
+  <ul class="tips">
+    <li>Le laiton, le maillechort et le cupronickel <b>sonnent aussi bien que l'argent</b>. Un beau ping n'est pas une preuve.</li>
+    <li>Un son franchement mat, lui, <b>exclut l'argent massif</b> : c'est là que le test est fiable.</li>
+    <li>Toujours confirmer par le poinçon, l'aimant — l'argent n'est <b>pas</b> magnétique — et la densité, 10,5 g/cm³.</li>
+  </ul>
+</div>
+<div class="block">
+  <div class="lab">Essais enregistrés</div>
+  <ul class="hist" id="hist"></ul>
+  <p class="empty hidden" id="histEmpty">Aucun essai. Marquez « réf » sur un objet sûr pour comparer les suivants.</p>
+</div>
+</section>
+
+<!-- ============ POINÇONS ============ -->
+<section id="panePoi" class="hidden">
+<div class="block">
+  <div class="lab">La forme du cadre décide</div>
+  <p class="intro">Avant même de lire le motif, regardez le contour. En France, c'est lui qui sépare l'argent massif du plaqué.</p>
+  <div class="key">
+    <div class="cell yes"><span id="k1"></span><div><b>Contour figuratif</b><span class="tx">Octogone, tonneau, ovale, silhouette découpée : poinçon d'État. Argent massif.</span></div></div>
+    <div class="cell yes"><span id="k2"></span><div><b>Losange</b><span class="tx">Initiales et symbole : poinçon d'orfèvre. Obligatoire sur le massif.</span></div></div>
+    <div class="cell no"><span id="k3"></span><div><b>Carré ou rectangle</b><span class="tx">Avec un chiffre ou un nom : métal argenté. Rien à peser.</span></div></div>
+    <div class="cell no"><span id="k4"></span><div><b>Rien du tout</b><span class="tx">Aucun poinçon figuratif : présumez plaqué, et passez au test du son.</span></div></div>
+  </div>
+</div>
+<div class="block">
+  <div class="lab">Analyse d'une photo</div>
+  <p class="intro">Facultatif, demande une connexion. Cadrez au plus près, lumière rasante. Le répertoire plus bas fonctionne hors ligne.</p>
+  <input type="file" id="file" accept="image/*" capture="environment" class="hidden">
+  <button class="btn ghost" id="shoot">Photographier le poinçon</button>
+  <img id="shot" class="shot hidden" alt="Poinçon photographié">
+  <div id="aiOut" class="ai hidden"></div>
+</div>
+<div class="block">
+  <div class="lab">Répertoire</div>
+  <input type="search" id="q" placeholder="Chercher : minerve, crabe, 84, cygne…">
+  <div class="seg" id="cats" style="margin-top:8px">
+    <button data-c="all" aria-pressed="true">Tout</button>
+    <button data-c="piege" aria-pressed="false">Pièges</button>
+    <button data-c="fr" aria-pressed="false">France massif</button>
+    <button data-c="plaque" aria-pressed="false">Métal argenté</button>
+    <button data-c="ru" aria-pressed="false">Russie · URSS</button>
+    <button data-c="etr" aria-pressed="false">Autres pays</button>
+  </div>
+  <div class="cards" id="cards"></div>
+  <p class="count" id="count"></p>
+</div>
+<div class="block">
+  <div class="lab">Où chercher le poinçon</div>
+  <ul class="tips">
+    <li><b>Couverts</b> : au dos de la spatule, sur la tige, entre les dents de la fourchette, sur la virole des couteaux.</li>
+    <li><b>Pièces creuses</b> : sous le pied, sur la bâte, sur la charnière du couvercle, sous l'anse des théières.</li>
+    <li>Le losange d'orfèvre est presque toujours <b>à côté</b> du poinçon d'État. S'il manque, méfiance.</li>
+    <li>Une lumière rasante fait ressortir un poinçon usé mieux qu'une loupe.</li>
+  </ul>
+</div>
+</section>
+
+<footer>Aide au tri sur le terrain, pas une expertise. Tout reste sur ce téléphone.</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+
+/* ===== onglets ===== */
+function tab(son){
+  $('tabSon').setAttribute('aria-selected',son?'true':'false');
+  $('tabPoi').setAttribute('aria-selected',son?'false':'true');
+  $('paneSon').classList.toggle('hidden',!son);
+  $('panePoi').classList.toggle('hidden',son);
+  if(son) sizeCanvas();
+  window.scrollTo(0,0);
+}
+$('tabSon').onclick=function(){tab(true)};
+$('tabPoi').onclick=function(){tab(false)};
+
+/* ===== glyphes de cadre ===== */
+function glyph(frame,token,size){
+  var s=size||34, d;
+  if(frame==='octo') d='<polygon points="5,11 11,5 23,5 29,11 29,23 23,29 11,29 5,23"/>';
+  else if(frame==='tonneau') d='<path d="M11 5h12c3.5 0 6 3.4 6 12s-2.5 12-6 12H11c-3.5 0-6-3.4-6-12S7.5 5 11 5z"/>';
+  else if(frame==='losange') d='<polygon points="17,3 31,17 17,31 3,17"/>';
+  else if(frame==='carre') d='<rect x="6" y="6" width="22" height="22"/>';
+  else if(frame==='rect') d='<rect x="3" y="9" width="28" height="16"/>';
+  else if(frame==='ovale') d='<ellipse cx="17" cy="17" rx="11" ry="13"/>';
+  else if(frame==='rond') d='<circle cx="17" cy="17" r="12"/>';
+  else d='<path d="M9 8c4-4 10-5 14-2s5 5 8 7-1 6-3 9-4 8-9 8-8-3-11-6-3-12 1-16z"/>';
+  var t = token ? '<text x="17" y="21.5" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="'+(token.length>2?8:11)+'" font-weight="600" fill="#1C221F">'+token+'</text>' : '';
+  return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 34 34" aria-hidden="true"><g fill="none" stroke="#1C221F" stroke-width="1.4">'+d+'</g>'+t+'</svg>';
+}
+$('k1').innerHTML=glyph('octo','1',30);
+$('k2').innerHTML=glyph('losange','',30);
+$('k3').innerHTML=glyph('carre','84',30);
+$('k4').innerHTML='<svg width="30" height="30" viewBox="0 0 34 34"><rect x="6" y="6" width="22" height="22" fill="none" stroke="#A9B0A8" stroke-width="1.4" stroke-dasharray="3 3"/></svg>';
+
+/* ===== répertoire ===== */
+var P=[
+{c:'piege',f:'carre',t:'84',n:"Le piège du 84",m:'deux sens opposés',
+ d:"Dans un carré, sur un couvert français : 84 grammes d'argent déposés sur une ménagère de 12 couverts, donc du plaqué. Sur une pièce russe, à côté d'un kokochnik ou d'ancres croisées : 84 zolotniks, soit de l'argent massif à 875 ‰. Même chiffre, deux mondes. C'est le cadre et le voisinage qui tranchent.",
+ k:"84 zolotnik russe christofle carre piege"},
+{c:'piege',f:'rect',t:'',n:"« Silver » tout seul",m:'ne garantit rien',
+ d:"« Silver plated », « silver on copper », « nickel silver », « alpacca », « maillechort » : métal commun, zéro argent au poids. Seuls « sterling » ou « .925 » engagent un titre.",
+ k:"silver plated sterling nickel alpacca maillechort"},
+{c:'piege',f:'decoupe',t:'',n:"Usure aux points de contact",m:'preuve visuelle',
+ d:"Dos de la cuillère, entre les dents de la fourchette, bord du plateau. Un fond cuivré ou jaune qui affleure signe l'argenture, sans discussion possible. L'argent massif s'use de façon homogène et reste gris.",
+ k:"usure cuivre plaque argenture dos cuillere"},
+{c:'piege',f:'octo',t:'1',n:"Vermeil",m:'argent massif doré',
+ d:"De l'argent massif recouvert d'or. Il porte la Minerve comme n'importe quel argent : ne le bradez pas en le prenant pour du plaqué or.",
+ k:"vermeil dore or argent massif"},
+{c:'piege',f:'losange',t:'?',n:"Minerve sans losange",m:'à examiner',
+ d:"Sur l'argenterie française, le poinçon d'État et le losange de l'orfèvre vont ensemble. Une Minerve seule, isolée sur une pièce par ailleurs muette, mérite un examen plus long : poinçon rapporté ou soudé sur du plaqué.",
+ k:"faux poincon rapporte losange orfevre"},
+
+{c:'fr',f:'octo',t:'1',n:"Minerve, 1er titre",m:'950 ‰ · 1838 → 1973',
+ d:"Tête casquée dans un octogone à pans coupés, chiffre 1 devant le front. Le meilleur poinçon à trouver sur les gros ouvrages. Non datable : l'objet se situe quelque part sur 135 ans.",
+ k:"minerve premier titre 950 casque tete femme"},
+{c:'fr',f:'octo',t:'1A',n:"Minerve, 1er titre moderne",m:'925 ‰ · depuis 1973',
+ d:"En 1973 le premier titre descend de 950 à 925 ‰. Le chiffre 1 change de place et une lettre indique la décennie : A à partir de 1973, B 1983, C 1993, D 2003, E 2013, F 2023.",
+ k:"minerve 925 1973 lettre decennie moderne"},
+{c:'fr',f:'tonneau',t:'2',n:"Minerve, 2e titre",m:'800 ‰ · depuis 1838',
+ d:"Cadre en tonneau, côtés arrondis, chiffre 2 sous le menton. Dessin inchangé depuis 1838, donc jamais datable. Courant sur les pièces utilitaires et les petits objets.",
+ k:"minerve deuxieme titre 800 tonneau"},
+{c:'fr',f:'ovale',t:'1',n:"Vieillard",m:'950 ou 800 ‰ · 1819–1838',
+ d:"Profil de vieillard, parfois appelé Michel-Ange. Chiffre 1 pour 950 ‰, chiffre 2 pour 800 ‰. Antérieur à la Minerve : la pièce a au moins 190 ans.",
+ k:"vieillard michel ange 1819 1838"},
+{c:'fr',f:'ovale',t:'1',n:"Coq",m:'950 ou 800 ‰ · 1798–1819',
+ d:"Premier poinçon républicain. 1er coq de 1798 à 1809, 2e coq de 1809 à 1819, reconnaissable à son double listel. Chiffre 1 pour 950 ‰, chiffre 2 pour 800 ‰. Pièces anciennes, recherchées.",
+ k:"coq republicain 1798 1809 1819 directoire empire"},
+{c:'fr',f:'decoupe',t:'',n:"Tête de sanglier",m:'800 ‰ mini · Paris',
+ d:"Menus ouvrages essayés au touchau, bureau de Paris, depuis 1838. Ne garantit que le minimum légal de 800 ‰, mais c'est bien de l'argent massif.",
+ k:"sanglier menus ouvrages paris touchau bijou"},
+{c:'fr',f:'decoupe',t:'',n:"Crabe",m:'800 ‰ mini · départements',
+ d:"Même rôle que le sanglier, pour les bureaux de département. Fréquent sur les bijoux et les petits objets. Argent massif, titre minimum 800 ‰.",
+ k:"crabe departements menus ouvrages bijou"},
+{c:'fr',f:'decoupe',t:'',n:"Cygne",m:'800 ‰ mini · occasion',
+ d:"Apposé sur l'argent d'origine incertaine ou jamais poinçonné, remis en circulation par les ventes publiques et le marché de l'occasion. Très fréquent en brocante : c'est de l'argent, mais le titre exact reste inconnu, tablez sur 800.",
+ k:"cygne occasion vente publique importation incertaine brocante"},
+{c:'fr',f:'ovale',t:'',n:"Charançon",m:'800 ‰ mini · import',
+ d:"Ouvrages importés soumis au même régime que les produits français. Garantit le minimum légal de 800 ‰.",
+ k:"charancon importation etranger"},
+{c:'fr',f:'decoupe',t:'',n:"Tête de Mercure",m:'export · depuis 1879',
+ d:"Argent français exporté en franchise du droit de garantie. Mercure 1 correspond à 950 ‰, Mercure 2 et 3 à 800 ‰. Se rencontre sur des pièces revenues en France.",
+ k:"mercure exportation franchise"},
+{c:'fr',f:'losange',t:'AB',n:"Losange d'orfèvre",m:'poinçon de maître',
+ d:"Initiales du fabricant et un symbole distinctif, dans un losange. Obligatoire sur l'argent massif français depuis 1797. Sa présence à côté du poinçon d'État est un bon signe.",
+ k:"losange orfevre maitre fabricant initiales insculpe"},
+
+{c:'plaque',f:'carre',t:'84',n:"Carré chiffré 84 · 90 · 100 · 120",m:'métal argenté',
+ d:"Le chiffre donne les grammes d'argent déposés sur une ménagère de 12 couverts, pas un titre. 84 et 90 sont les plus courants ; 100 et au-delà signalent une argenture épaisse qui supporte un réargentage. Métal commun sous la surface.",
+ k:"carre chiffre 84 90 100 120 grammes menagere plaque galvanoplastie"},
+{c:'plaque',f:'carre',t:'CC',n:"Christofle",m:'métal argenté',
+ d:"Balance ou abeille encadrée des lettres CC, dans un carré ou un rectangle. Gallia est la ligne métal argenté de la maison. Valeur de collection selon le modèle et l'état, jamais au poids d'argent.",
+ k:"christofle gallia balance abeille cc"},
+{c:'plaque',f:'carre',t:'',n:"Alfénide",m:'métal argenté',
+ d:"Tête de bouc dans un losange lui-même inscrit dans un carré : c'est le carré extérieur qui signe le plaqué. Marque lancée par les frères Halphen en 1850, reprise par Christofle jusqu'en 1978.",
+ k:"alfenide halphen bouc metal blanc christofle"},
+{c:'plaque',f:'rect',t:'',n:"Ercuis, Saint-Médard, Boulenger…",m:'métal argenté',
+ d:"Nom en toutes lettres dans un cartouche rectangulaire, parfois un centaure ou une cloche. Ercuis, Saint-Médard, Ravinet d'Enfert, Apollo, Boulenger : grandes maisons, mais argenture.",
+ k:"ercuis saint medard ravinet enfert apollo boulenger cartouche"},
+{c:'plaque',f:'rect',t:'EP',n:"EPNS · A1 · silver plated",m:'plaqué anglo-saxon',
+ d:"Electro-Plated Nickel Silver : du maillechort argenté par électrolyse. A1 désigne une qualité d'argenture, pas un titre. Aucun argent récupérable au poids.",
+ k:"epns a1 silver plated sheffield anglais plaque"},
+{c:'plaque',f:'carre',t:'I',n:"Carré I ou II",m:"qualité d'argenture",
+ d:"Poinçon de qualité normalisé en France depuis 1983, en chiffres romains, portant sur l'épaisseur du dépôt. Ne concerne que le métal argenté.",
+ k:"qualite argenture 1983 romain carre I II norme"},
+
+{c:'ru',f:'decoupe',t:'84',n:"Kokochnik tourné à gauche",m:'1899–1908 · massif',
+ d:"Profil de femme coiffée du kokochnik, tournée vers la gauche, accompagné du titre en zolotniks. Marque nationale instaurée sous Nicolas II, elle remplace les anciennes marques de ville.",
+ k:"kokochnik kokoshnik gauche 1899 1908 russie imperiale nicolas"},
+{c:'ru',f:'decoupe',t:'84',n:"Kokochnik tourné à droite",m:'1908–1917 · massif',
+ d:"Même profil retourné vers la droite, avec une lettre grecque désignant le district d'essai : alpha pour Saint-Pétersbourg, delta pour Moscou. Un tout petit kokochnik rond se trouve sur les pièces de moins de 8,5 g.",
+ k:"kokochnik kokoshnik droite 1908 1917 lettre grecque alpha delta"},
+{c:'ru',f:'ovale',t:'',n:"Marques de ville, avant 1899",m:'massif impérial',
+ d:"Deux ancres croisées pour Saint-Pétersbourg, saint Georges terrassant le dragon pour Moscou, accompagnées du zolotnik, de la date et des initiales de l'essayeur.",
+ k:"ancres croisees saint petersbourg georges dragon moscou essayeur ville"},
+{c:'ru',f:'rect',t:'84',n:"Les zolotniks",m:'système impérial',
+ d:"96 zolotniks correspondent à l'argent pur. 84 donne 875 ‰, le titre le plus répandu ; 88 donne 916 ‰, réservé au liturgique et aux pièces de prestige ; 91 vaut 947 ‰, rare ; 72 vaut 750 ‰.",
+ k:"zolotnik 84 88 91 72 96 875 916 947 750 titre russe"},
+{c:'ru',f:'rond',t:'875',n:"Étoile soviétique",m:'URSS · massif',
+ d:"De 1927 à 1958, un profil d'ouvrier au marteau. Depuis 1958, une étoile à faucille et marteau avec le titre métrique — 875, 916, 925 ou 960 ‰ — et une lettre cyrillique pour le bureau d'essai.",
+ k:"urss sovietique etoile faucille marteau ouvrier 875 916 960 cyrillique"},
+
+{c:'etr',f:'rect',t:'925',n:"Chiffres seuls : 925, 900, 835, 800",m:'titre métrique',
+ d:"Argent massif, mais sans poinçon d'État français : le titre est déclaré par le fabricant. Courant en Europe continentale et sur la production récente.",
+ k:"925 900 835 800 sterling metrique titre chiffres"},
+{c:'etr',f:'rect',t:'',n:"Lion passant",m:'925 ‰ · Royaume-Uni',
+ d:"Sterling anglais. Accompagné d'une marque de ville — léopard pour Londres, ancre pour Birmingham, rose pour Sheffield — et d'une lettre-date qui change chaque année : datation à l'année près, contrairement au système français.",
+ k:"lion passant sterling anglais londres birmingham sheffield lettre date leopard"},
+{c:'etr',f:'rect',t:'800',n:"Croissant et couronne",m:'Allemagne · depuis 1888',
+ d:"Demi-lune surmontée d'une couronne, avec le titre en chiffres à côté : 800, 835 ou 925. Très courant sur les couverts allemands qu'on croise en Alsace et en Lorraine.",
+ k:"croissant lune couronne allemagne halbmond krone 800 835"}
+];
+
+var cat='all', q='';
+function renderCards(){
+  var n=0, html='', qq=q.toLowerCase().trim();
+  P.forEach(function(p){
+    if(cat!=='all'&&p.c!==cat) return;
+    if(qq&&(p.n+' '+p.k+' '+p.m+' '+p.d).toLowerCase().indexOf(qq)<0) return;
+    n++;
+    html+='<div class="card'+(p.c==='piege'?' trap':'')+'"><div class="gl">'+glyph(p.f,p.t,38)+'</div>'
+      +'<div class="bd"><h3>'+p.n+'</h3>'
+      +'<div class="meta'+(p.c==='plaque'?' no':'')+'">'+p.m+'</div><p>'+p.d+'</p></div></div>';
+  });
+  $('cards').innerHTML=html;
+  $('count').textContent=n+' fiche'+(n>1?'s':'')+(n===0?' — essayez un autre mot':'');
+}
+$('cats').addEventListener('click',function(e){
+  var b=e.target.closest('button'); if(!b) return;
+  cat=b.dataset.c;
+  [].forEach.call(this.querySelectorAll('button'),function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+  renderCards();
+});
+$('q').addEventListener('input',function(){q=this.value;renderCards()});
+renderCards();
+
+/* ===== photo ===== */
+$('shoot').onclick=function(){$('file').click()};
+$('file').addEventListener('change',function(){
+  var f=this.files&&this.files[0]; if(!f) return;
+  var fr=new FileReader();
+  fr.onload=function(){shrink(fr.result)};
+  fr.readAsDataURL(f);
+});
+function shrink(u){
+  var img=new Image();
+  img.onload=function(){
+    var s=Math.min(1,1100/Math.max(img.width,img.height));
+    var c=document.createElement('canvas');
+    c.width=Math.round(img.width*s); c.height=Math.round(img.height*s);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    var jpg=c.toDataURL('image/jpeg',.85);
+    $('shot').src=jpg; $('shot').classList.remove('hidden');
+    ask(jpg.split(',')[1]);
+  };
+  img.src=u;
+}
+async function ask(b64){
+  var out=$('aiOut');
+  out.classList.remove('hidden');
+  out.textContent='Lecture en cours…';
+  var prompt="Tu es expert en poinçons d'orfèvrerie française, russe et européenne. "
+   +"Analyse ce poinçon en trois temps, en français, 130 mots maximum, sans markdown ni listes à puces.\n"
+   +"1. La forme du cadre : octogone à pans coupés, tonneau, ovale, losange, carré, rectangle, contour découpé, ou illisible.\n"
+   +"2. Le motif et les caractères visibles.\n"
+   +"3. Trois hypothèses au maximum, chacune avec un niveau de confiance faible, moyen ou élevé.\n"
+   +"Règles strictes : si l'image est floue, trop petite ou ambiguë, dis-le franchement et demande une meilleure photo plutôt que d'inventer. "
+   +"N'affirme jamais « argent massif » sans un poinçon de garantie clairement identifiable. "
+   +"Si un chiffre 84 apparaît, rappelle qu'il signifie métal argenté dans un carré sur un couvert français, mais 875 millièmes d'argent massif sur une pièce russe.";
+  try{
+    var r=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({model:"claude-sonnet-4-6",max_tokens:1000,
+        messages:[{role:"user",content:[
+          {type:"image",source:{type:"base64",media_type:"image/jpeg",data:b64}},
+          {type:"text",text:prompt}]}]})
+    });
+    if(!r.ok) throw new Error('http');
+    var data=await r.json();
+    var txt=(data.content||[]).map(function(i){return i.type==='text'?i.text:''}).filter(Boolean).join('\n');
+    out.textContent=txt.trim()||"Pas de réponse exploitable. Reprenez la photo de plus près.";
+  }catch(e){
+    out.textContent="L'analyse photo n'a pas abouti : elle demande une connexion et ne fonctionne que dans l'app Claude. Le répertoire ci-dessous marche hors ligne — commencez par la forme du cadre.";
+  }
+}
+
+/* ===== audio ===== */
+var TYPES={piece:{nom:'Pièce < 30 mm',fMin:3500,fLow:1500},medaille:{nom:'Pièce > 30 mm',fMin:2200,fLow:1100},
+           couvert:{nom:'Couvert',fMin:1800,fLow:900},creux:{nom:'Objet creux',fMin:0,fLow:0}};
+var type='piece', KEY='essai_au_son_v1';
+var ctx,stream,srcNode,anaF,anaE,hp,sink,raf;
+var mode='off',floorRms=1e-4,floorHist=[],env=[],t0=0,specSum=null,specN=0,sr=48000,last=null,peakRms=0;
+var CAP=3.5, cv=$('cv'), g=cv.getContext('2d'), W=0,H=0, PAD={l:30,r:12,t:12,b:22};
+
+function sizeCanvas(){
+  var r=cv.getBoundingClientRect(); if(!r.width) return;
+  var d=Math.min(window.devicePixelRatio||1,2);
+  cv.width=Math.round(r.width*d); cv.height=Math.round(r.height*d);
+  g.setTransform(d,0,0,d,0,0); W=r.width; H=r.height; draw();
+}
+window.addEventListener('resize',sizeCanvas);
+function X(t){return PAD.l+(t/CAP)*(W-PAD.l-PAD.r)}
+function Y(db){return PAD.t+(Math.min(0,Math.max(-60,db))/-60)*(H-PAD.t-PAD.b)}
+
+function draw(){
+  if(!W) return;
+  g.clearRect(0,0,W,H);
+  g.strokeStyle='#A9B0A8'; g.fillStyle='#5A625C'; g.lineWidth=1;
+  g.font='9px "IBM Plex Mono",monospace';
+  for(var db=0;db>=-60;db-=20){
+    var y=Math.round(Y(db))+.5;
+    g.globalAlpha=db===0?.9:.45; g.beginPath();g.moveTo(PAD.l,y);g.lineTo(W-PAD.r,y);g.stroke();
+    g.globalAlpha=1; g.textAlign='right'; g.fillText(db+'',PAD.l-5,y+3);
+  }
+  for(var s=1;s<=3;s++){
+    var x=Math.round(X(s))+.5;
+    g.globalAlpha=.35; g.beginPath();g.moveTo(x,PAD.t);g.lineTo(x,H-PAD.b);g.stroke();
+    g.globalAlpha=1; g.textAlign='center'; g.fillText(s+' s',x,H-PAD.b+13);
+  }
+  g.textAlign='left'; g.globalAlpha=.7; g.fillText('dB',4,PAD.t+3); g.globalAlpha=1;
+  var ref=getRef();
+  if(ref&&ref.env&&ref.env.length>1){
+    g.save(); g.strokeStyle='#5A625C'; g.setLineDash([3,4]); g.lineWidth=1.2; g.globalAlpha=.65; g.beginPath();
+    for(var i=0;i<ref.env.length;i++){var p=ref.env[i]; if(p[0]>CAP)break; i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1]));}
+    g.stroke(); g.restore();
+    g.fillStyle='#5A625C'; g.textAlign='right'; g.fillText('réf. '+(ref.label||'').slice(0,18),W-PAD.r,PAD.t+10);
+  }
+  if(env.length>1){
+    g.strokeStyle='#1C221F'; g.lineWidth=1.8; g.lineJoin='round'; g.beginPath();
+    for(var j=0;j<env.length;j++){var e2=env[j]; if(e2[0]>CAP)break; j?g.lineTo(X(e2[0]),Y(e2[1])):g.moveTo(X(e2[0]),Y(e2[1]));}
+    g.stroke();
+    if(mode==='capturing'){var e=env[env.length-1]; g.fillStyle='#1F5F7A'; g.beginPath();g.arc(X(e[0]),Y(e[1]),3,0,7);g.fill();}
+  }
+  if(last&&last.ok&&last.fit){
+    var f=last.fit;
+    g.save(); g.strokeStyle='#1F5F7A'; g.setLineDash([6,3]); g.lineWidth=1.3; g.beginPath(); g.moveTo(X(f.x0),Y(f.y0));
+    var xE=Math.min(last.t60,CAP), yE=f.y0+f.slope*(xE-f.x0);
+    g.lineTo(X(xE),Y(yE)); g.stroke(); g.restore();
+    if(last.t60<=CAP){
+      g.fillStyle='#1F5F7A';
+      g.beginPath();g.moveTo(X(last.t60),Y(-60));g.lineTo(X(last.t60)-4,Y(-60)-7);g.lineTo(X(last.t60)+4,Y(-60)-7);g.closePath();g.fill();
+      g.font='500 10px "IBM Plex Mono",monospace'; g.textAlign='center';
+      g.fillText('T60 '+fmt(last.t60)+' s',X(last.t60),Y(-60)-11);
+    }
+  }
+}
+async function arm(){
+  if(mode!=='off'){disarm();return;}
+  setState('warn','Autorisation du micro…');
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1}});
+  }catch(err){ setState('hot',"Micro refusé ou indisponible. Autorisez le micro et vérifiez que la page est en https."); return; }
+  ctx=new (window.AudioContext||window.webkitAudioContext)();
+  if(ctx.state==='suspended') await ctx.resume();
+  sr=ctx.sampleRate;
+  srcNode=ctx.createMediaStreamSource(stream);
+  anaF=ctx.createAnalyser(); anaF.fftSize=16384; anaF.smoothingTimeConstant=0;
+  hp=ctx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=700; hp.Q.value=.7;
+  anaE=ctx.createAnalyser(); anaE.fftSize=1024; anaE.smoothingTimeConstant=0;
+  srcNode.connect(anaF); srcNode.connect(hp); hp.connect(anaE);
+  sink=ctx.createGain(); sink.gain.value=0; anaE.connect(sink); anaF.connect(sink); sink.connect(ctx.destination);
+  floorHist=[]; floorRms=1e-4;
+  $('arm').textContent='Couper le micro';
+  wake(); sizeCanvas(); goArmed(); loop();
+}
+function disarm(){
+  cancelAnimationFrame(raf);
+  if(stream) stream.getTracks().forEach(function(t){t.stop()});
+  if(ctx) ctx.close();
+  ctx=stream=null; mode='off';
+  $('arm').textContent='Armer le micro'; $('lvl').style.width='0%';
+  setState('','Micro éteint.'); releaseWake();
+}
+function goArmed(){
+  mode='armed'; env=[]; specSum=null; specN=0; last=null;
+  $('verdict').classList.add('hidden');
+  $('footL').textContent='en attente de frappe';
+  setState('live',"Tenez l'objet sur le doigt, puis frappez un coup sec.");
+  draw();
+}
+var tdE=new Float32Array(1024), fdF=null;
+function loop(){
+  raf=requestAnimationFrame(loop);
+  if(!anaE) return;
+  anaE.getFloatTimeDomainData(tdE);
+  var sum=0; for(var i=0;i<tdE.length;i++) sum+=tdE[i]*tdE[i];
+  var rms=Math.sqrt(sum/tdE.length), now=ctx.currentTime;
+  $('lvl').style.width=Math.min(100,Math.max(0,(20*Math.log10(rms+1e-9)+70)*1.6))+'%';
+  if(mode==='armed'){
+    floorHist.push(rms); if(floorHist.length>90) floorHist.shift();
+    if(floorHist.length>20){
+      var s=floorHist.slice().sort(function(a,b){return a-b});
+      floorRms=Math.max(s[Math.floor(s.length*.35)],2e-5);
+    }
+    if(floorHist.length>20&&rms>floorRms*7&&rms>.003){
+      mode='capturing'; t0=now; env=[[0,0]]; peakRms=rms;
+      specSum=new Float32Array(anaF.frequencyBinCount); specN=0;
+      fdF=new Float32Array(anaF.frequencyBinCount);
+      setState('hot','Capture…'); $('footL').textContent='capture en cours';
+    }
+    return;
+  }
+  if(mode==='capturing'){
+    var t=now-t0;
+    if(rms>peakRms) peakRms=rms;
+    env.push([t,20*Math.log10((rms+1e-9)/(peakRms+1e-9))]);
+    if(t>.06&&t<.65){ anaF.getFloatFrequencyData(fdF);
+      for(var k=0;k<fdF.length;k++) specSum[k]+=Math.pow(10,fdF[k]/20); specN++; }
+    draw();
+    if(t>=CAP) analyse();
+  }
+}
+function analyse(){
+  mode='done';
+  var e=env.slice();
+  var dyn=-(20*Math.log10((floorRms+1e-9)/(peakRms+1e-9)));
+  var i5=find(e,-5), i25=find(e,-25), i15=find(e,-15);
+  var res={ok:false,dyn:dyn};
+  if(dyn<22) res.reason='bruit';
+  else if(i5<0) res.reason='court';
+  else{
+    var iEnd=-1,dEnd=0;
+    if(i25>0){iEnd=i25;dEnd=-25;} else if(i15>0){iEnd=i15;dEnd=-15;}
+    if(iEnd<0){res.ok=true;res.t60=99;res.capped=true;res.fit={x0:e[i5][0],y0:-5,slope:-55/(CAP*3)};}
+    else{
+      var dt=e[iEnd][0]-e[i5][0];
+      if(dt<=.005) res.reason='court';
+      else{var sl=(dEnd+5)/dt; res.ok=true; res.t60=Math.min(-60/sl,20); res.fit={x0:e[i5][0],y0:-5,slope:sl};}
+    }
+  }
+  res.freq=0;
+  if(specN>0){
+    var binHz=sr/anaF.fftSize, lo=Math.floor(900/binHz), hi=Math.min(specSum.length-1,Math.floor(16000/binHz));
+    var best=0,bi=lo;
+    for(var k=lo;k<=hi;k++){ if(specSum[k]>best){best=specSum[k];bi=k;} }
+    res.freq=Math.round(bi*binHz);
+  }
+  res.env=downsample(e); res.type=type; last=res;
+  render(res); draw();
+  setState('live','Essai terminé. Frappez encore pour un nouvel essai.');
+  $('footL').textContent=res.ok?'extinction mesurée':'essai non exploitable';
+  setTimeout(function(){ if(mode==='done'){mode='armed';floorHist=[];} },900);
+}
+function find(e,db){ for(var i=1;i<e.length;i++) if(e[i][1]<=db) return i; return -1; }
+function downsample(e){ var o=[],nx=0; for(var i=0;i<e.length;i++){ if(e[i][0]>=nx){o.push([+e[i][0].toFixed(3),+e[i][1].toFixed(1)]);nx+=.02;} } return o; }
+
+function render(r){
+  $('verdict').classList.remove('hidden');
+  var w=$('vword'), n=$('vnote'); w.className='vword';
+  if(!r.ok){
+    w.textContent='Essai non exploitable';
+    n.textContent = r.reason==='bruit'
+      ? "Le bruit ambiant est trop proche du son de l'objet ("+Math.round(r.dyn)+" dB de dynamique, il en faut 25). Éloignez-vous du bruit ou frappez plus fort."
+      : "Aucune résonance mesurable : soit la frappe était trop faible, soit l'objet était posé ou tenu serré, ce qui étouffe tout.";
+    $('roT').textContent='—'; $('roF').textContent='—'; $('roD').textContent=Math.round(r.dyn)+' dB';
+    return;
+  }
+  var T=r.t60,F=r.freq,cfg=TYPES[r.type];
+  var longRing=T>=2.5, midRing=T>=1.2;
+  var freqOk=cfg.fMin===0?true:F>=cfg.fMin;
+  var freqBad=cfg.fLow===0?false:F<cfg.fLow;
+  var v;
+  if(!midRing||freqBad){
+    v='mat'; w.textContent='Son mat';
+    n.textContent="Le son s'éteint en "+fmt(T)+" s. Un objet en argent massif tenu librement sonne bien plus longtemps. Ce résultat oriente vers plomb, étain, zinc, régule ou pièce fourrée — sauf si l'objet était mal tenu, auquel cas refaites l'essai.";
+  }else if(longRing&&freqOk){
+    v='clair'; w.textContent='Sonne clair';
+    n.textContent="Extinction de "+fmt(T)+" s : métal peu amorti, compatible avec de l'argent massif. Le laiton et le maillechort donnent le même résultat — passez à l'onglet poinçons avant d'acheter.";
+  }else{
+    v='ambigu'; w.textContent='Ambigu';
+    n.textContent=(!freqOk&&longRing)
+      ? "La résonance dure ("+fmt(T)+" s) mais le timbre est bas pour ce format ("+F+" Hz) : souvent un objet plus épais, plus grand, ou un alliage plus lourd. Comparez à une référence de même taille."
+      : "Extinction de "+fmt(T)+" s : entre les deux. Refaites deux ou trois essais en tenant l'objet bien en équilibre.";
+  }
+  w.classList.add(v); r.verdict=v;
+  $('roT').textContent=r.capped?'>3,5 s':fmt(T)+' s';
+  $('roF').textContent=F?(F>=1000?(F/1000).toFixed(1)+' k':F)+'Hz':'—';
+  $('roD').textContent=Math.round(r.dyn)+' dB';
+  $('label').value='';
+}
+function fmt(x){ return x.toFixed(1).replace('.',','); }
+function load(){ try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return []} }
+function store(a){ try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){} }
+function getRef(){ var a=load(); for(var i=0;i<a.length;i++) if(a[i].ref&&a[i].type===type) return a[i]; return null; }
+function save(){
+  if(!last||!last.ok) return;
+  var a=load();
+  a.unshift({id:Date.now(),label:$('label').value.trim()||TYPES[type].nom,type:type,
+    t60:+last.t60.toFixed(2),freq:last.freq,verdict:last.verdict,env:last.env,ref:false,
+    date:new Date().toISOString().slice(0,10)});
+  if(a.length>60) a.length=60;
+  store(a); renderHist();
+  $('save').textContent='Enregistré';
+  setTimeout(function(){$('save').textContent="Enregistrer l'essai"},1200);
+}
+function renderHist(){
+  var a=load(), ul=$('hist'); ul.innerHTML='';
+  $('histEmpty').classList.toggle('hidden',a.length>0);
+  a.forEach(function(it){
+    var li=document.createElement('li');
+    var nm=document.createElement('span'); nm.className='nm'; nm.textContent=it.label;
+    var val=document.createElement('span'); val.className='val';
+    val.textContent=fmt(it.t60)+' s · '+(it.freq>=1000?(it.freq/1000).toFixed(1)+' kHz':it.freq+' Hz');
+    var rf=document.createElement('button'); rf.className='ref'+(it.ref?' on':''); rf.textContent='réf';
+    rf.onclick=function(){ var b=load();
+      b.forEach(function(x){ if(x.type===it.type) x.ref=false });
+      b.forEach(function(x){ if(x.id===it.id) x.ref=!it.ref });
+      store(b); renderHist(); draw(); };
+    var x=document.createElement('button'); x.className='x'; x.textContent='×';
+    x.onclick=function(){ store(load().filter(function(y){return y.id!==it.id})); renderHist(); draw(); };
+    li.appendChild(nm); li.appendChild(val); li.appendChild(rf); li.appendChild(x);
+    ul.appendChild(li);
+  });
+}
+function setState(cls,txt){ $('dot').className='dot'+(cls?' '+cls:''); $('stateTxt').textContent=txt; }
+var wl=null;
+async function wake(){ try{ if('wakeLock' in navigator) wl=await navigator.wakeLock.request('screen'); }catch(e){} }
+function releaseWake(){ try{ if(wl){wl.release(); wl=null;} }catch(e){} }
+
+$('seg').addEventListener('click',function(e){
+  var b=e.target.closest('button'); if(!b) return;
+  type=b.dataset.t;
+  [].forEach.call(this.querySelectorAll('button'),function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+  draw();
+});
+$('arm').onclick=arm;
+$('save').onclick=save;
+$('again').onclick=function(){ if(mode!=='off') goArmed(); };
+document.addEventListener('visibilitychange',function(){ if(!document.hidden&&wl===null&&mode!=='off') wake(); });
+
+sizeCanvas(); renderHist();
+
+/* hors ligne : ignoré si sw.js n'est pas déposé ou si la page n'est pas en https */
+if('serviceWorker' in navigator && location.protocol==='https:'){
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  });
+}
+})();
+</script>
+</body>
+</html>
